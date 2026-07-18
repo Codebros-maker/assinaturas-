@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ProposalStatus, SubscriptionStatus, BillingPeriod } from '@prisma/client';
 import { toMonthlyCents, toYearlyCents } from '@subscriptionhub/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
@@ -24,7 +25,7 @@ export class DashboardService {
       where: {
         userId,
         deletedAt: null,
-        status: { in: ['ACTIVE', 'TRIAL', 'PAUSED'] },
+        status: { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIAL, SubscriptionStatus.PAUSED] },
       },
       include: { category: true },
       orderBy: { nextBillingDate: 'asc' },
@@ -35,8 +36,8 @@ export class DashboardService {
     const byCategory: Record<string, { name: string; cents: number }> = {};
 
     for (const s of subscriptions) {
-      const m = toMonthlyCents(s.amountCents, s.billingPeriod);
-      const y = toYearlyCents(s.amountCents, s.billingPeriod);
+      const m = toMonthlyCents(s.amountCents, s.billingPeriod as BillingPeriod);
+      const y = toYearlyCents(s.amountCents, s.billingPeriod as BillingPeriod);
       monthlyTotal += m;
       yearlyTotal += y;
       const key = s.category.slug;
@@ -56,12 +57,12 @@ export class DashboardService {
 
     const forgotten = subscriptions.filter((s) => s.unused);
     const possibleSavingsCents = forgotten.reduce(
-      (acc, s) => acc + toMonthlyCents(s.amountCents, s.billingPeriod),
+      (acc, s) => acc + toMonthlyCents(s.amountCents, s.billingPeriod as BillingPeriod),
       0,
     );
 
     const pendingProposals = await this.prisma.detectionProposal.count({
-      where: { userId, status: 'PENDING' },
+      where: { userId, status: ProposalStatus.PENDING },
     });
 
     const insights = await this.prisma.insight.findMany({

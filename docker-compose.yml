@@ -93,6 +93,27 @@ services:
     profiles:
       - full
 
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    container_name: shub-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: dev-nextauth-secret-change-me-in-production-32chars
+    ports:
+      - "3000:3000"
+    profiles:
+      - full
+
 volumes:
   postgres_data:
   redis_data:

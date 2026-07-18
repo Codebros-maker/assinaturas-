@@ -4,7 +4,7 @@ WORKDIR /app
 
 FROM base AS deps
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* ./
-COPY packages ./packages
+COPY packages/package.json ./packages/
 COPY apps/web/package.json ./apps/web/
 RUN pnpm install --filter @subscriptionhub/web... --frozen-lockfile || pnpm install --filter @subscriptionhub/web...
 

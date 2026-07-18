@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ReportFormat, ReportJobStatus } from '@prisma/client';
+import { BillingPeriod, ReportFormat, ReportJobStatus, SubscriptionStatus } from '@prisma/client';
 import { toMonthlyCents } from '@subscriptionhub/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -34,12 +34,12 @@ export class ReportsService {
     }
 
     const active = await this.prisma.subscription.findMany({
-      where: { userId, deletedAt: null, status: { in: ['ACTIVE', 'TRIAL'] } },
+      where: { userId, deletedAt: null, status: { in: [SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIAL] } },
       include: { category: true },
     });
 
     const projectedMonthly = active.reduce(
-      (a, s) => a + toMonthlyCents(s.amountCents, s.billingPeriod),
+      (a, s) => a + toMonthlyCents(s.amountCents, s.billingPeriod as BillingPeriod),
       0,
     );
 

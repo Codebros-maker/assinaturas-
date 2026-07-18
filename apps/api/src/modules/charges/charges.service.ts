@@ -42,7 +42,7 @@ export class ChargesService {
       where: { id },
       data: {
         status,
-        paidAt: status === 'PAID' ? new Date() : charge.paidAt,
+        paidAt: status === ChargeStatus.PAID ? new Date() : charge.paidAt,
       },
     });
   }

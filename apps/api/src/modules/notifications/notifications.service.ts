@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  ChargeStatus,
   NotificationChannel,
   NotificationType,
   Prisma,
@@ -112,11 +113,11 @@ export class NotificationsService {
     tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
 
     const chargesToday = await this.prisma.charge.findMany({
-      where: { status: 'SCHEDULED', dueDate: today },
+      where: { status: ChargeStatus.SCHEDULED, dueDate: today },
       include: { subscription: true },
     });
     const chargesTomorrow = await this.prisma.charge.findMany({
-      where: { status: 'SCHEDULED', dueDate: tomorrow },
+      where: { status: ChargeStatus.SCHEDULED, dueDate: tomorrow },
       include: { subscription: true },
     });
 
